@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Gliss Practice</title><style>* { box-sizing: border-box; }
+.gliss-practice {
+  color-scheme: only light;
+  min-height: 100vh;
+  --paper: #fff;
+  --ink: #181818;
+  --muted: #535353;
+  --rule: #ccc;
+  --gutter: clamp(1.1rem, 5vw, 4rem);
+  font: 1rem/1.6 Courier, monospace;
+  color: #181818;
+  background-color: #fff;
+}
+body { margin: 0; }
+.gliss-practice :is(main, header, section, details, summary, h1, h2, label, output, input, select, button, a, small, #status) {
+  font-family: Courier, monospace;
+}
+.gliss-practice :is(h1, h2, summary, label, #status) { color: #181818; }
+
+main { width: min(calc(100% - 2 * var(--gutter)), 82rem); margin: auto; padding-bottom: 2rem; }
+.masthead { padding: 1.15rem 0 .9rem; border-bottom: 1px solid var(--ink); }
+h1, h2 { margin: 0; font-weight: 400; line-height: 1.13; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: clamp(1.8rem, 3.5vw, 2.55rem); }
+.pitch, .panels section { padding-block: 1.25rem; border-bottom: 1px solid var(--rule); }
+.pitch > summary { font: 400 1rem/1.3 Courier, monospace; }
+.monitor { position: relative; margin-block: clamp(1.25rem, 3vw, 2.25rem); padding: .65rem 0 .65rem clamp(1.2rem, 2.5vw, 2.25rem); }
+.monitor::before { content: ""; position: absolute; inset: 0 auto 0 0; width: .7rem; border: 1px solid var(--ink); border-right: 0; pointer-events: none; }
+.monitor h2 { font-size: clamp(2rem, 5vw, 4rem); }
+.panels { border-top: 1px solid var(--rule); }
+.fields, .panels, .sliders { display: grid; gap: 14px; }
+.fields { grid-template-columns: repeat(6,minmax(0,1fr)); margin-top: 14px; }
+.panels { grid-template-columns: 1fr 1fr; gap: 32px; }
+.panels h2 { margin-bottom: 16px; }
+label, summary, button, input, select { font: inherit; }
+label, button, input, select, summary, #status { font-size: 14px; }
+input, select, button { border-radius: 0; color: inherit; }
+select, input[type=number], button { background: #fff; border: 1px solid #858585; min-height: 38px; padding: 6px 10px; }
+select, input[type=number] { display: block; width: 100%; margin-top: 5px; appearance: none; }
+select { padding-right: 24px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") right 8px center/10px no-repeat; }
+small { display: block; font-size: 12px; color: var(--muted); margin-top: 5px; }
+#pitchNote { margin-top: 10px; }
+a { color: inherit; text-underline-offset: .2em; } a:hover { color: #000; }
+.monitor-head, .transport { display: flex; gap: 8px; align-items: center; }
+.monitor-head { justify-content: space-between; }
+.graph { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; margin: 1rem .25rem 1.1rem 0; font: .8rem/1.3 Courier, monospace; color: #535353; }
+.hz-axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
+.plot { position: relative; height: clamp(6rem, 13vw, 9rem); }
+.plot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.plot path { fill: none; vector-effect: non-scaling-stroke; }
+.grid { stroke: #ccc; stroke-width: 1; }
+#contour { stroke: #181818; stroke-width: 2; }
+#marker { position: absolute; width: 7px; height: 7px; background: #181818; outline: 1px solid white; transform: translate(-50%, -50%); }
+.time-axis { grid-column: 2; display: grid; grid-template-columns: 1fr auto 1fr; }
+.time-axis :last-child { text-align: right; }
+.transport { flex-wrap: wrap; }
+button, summary { cursor: pointer; }
+button { padding: .65rem 1.2rem; font-size: .95rem; line-height: 1.4; border-color: var(--ink); }
+button:hover { background: #eee; } .primary { background: var(--ink); color: var(--paper); border-color: var(--ink); } .primary:hover { background: #444; }
+button:disabled { color: #777; background: #eee; cursor: default; }
+.sliders label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+.sliders output { text-align: right; color: #444; }
+.sliders input { grid-column: 1 / -1; }
+input[type=range] { appearance: none; display: block; width: 100%; height: 24px; margin: 3px 0 0; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: #777; }
+input[type=range]::-moz-range-track { height: 2px; background: #777; }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 8px; height: 16px; margin-top: -7px; background: #222; border-radius: 0; }
+input[type=range]::-moz-range-thumb { width: 8px; height: 16px; background: #222; border: 0; border-radius: 0; }
+.panels section:last-child .sliders, .panels details { margin-top: 14px; }
+:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
+[hidden] { display: none !important; }
+@media (max-width: 850px) { .fields { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 560px) {
+  .monitor-head { display: grid; gap: 2px; }
+  .fields, .transport { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .panels { grid-template-columns: 1fr; gap: 0; }
+}
+
+#motion details { margin-top: 1rem; }
+#motion details .sliders { margin-top: .75rem; }
+#motion .curve-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+.curve-picker legend { padding: 0; margin-bottom: .35rem; font-size: 14px; }
+.curve-picker > div { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
+#motion .curve-picker label { position: relative; display: block; cursor: pointer; }
+.curve-picker label > span { display: grid; justify-items: center; gap: .15rem; padding: .4rem; border: 1px solid #858585; }
+.curve-picker input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.curve-picker input:checked + span { background: #181818; color: #fff; border-color: #181818; }
+.curve-picker input:focus-visible + span { outline: 2px solid #181818; outline-offset: 2px; }
+.curve-picker svg { width: 8rem; max-width: 100%; height: 3rem; }
+.curve-picker path { stroke: currentColor; stroke-width: 2; fill: none; }
+
+.audition { padding: .15rem 0; min-height: 32px; border: 0; text-decoration: underline; font-size: .85rem; }
+.audition + small { display: inline; white-space: nowrap; }
+#interval { display: block; margin-top: .6rem; font-size: .85rem; }
+#hold { touch-action: none; user-select: none; }
+#hold[aria-pressed="true"] { color: white; background: #181818; }
+
+@media (max-width: 560px), (hover: none) and (pointer: coarse) {
+  #hold, #holdHelp { display: none; }
+}
+</style></head>
+<body><div class="gliss-practice"><main><header class="masthead"><h1>Gliss Practice</h1></header>
+<details class="pitch" id="pitchPanel" open><summary>Pitch</summary><div class="fields"><label>Tuning<select id="tuning"><option>Maqam</option><option>Just intonation</option><option>12ET</option></select></label><label id="jinsField">Jins<select id="jins"></select></label>
+<label>Tonic · Hz<input type="number" id="tonic" value="136.33" step=".01" min="20" max="2000"></label><label>Tonic note<select id="midi"></select></label>
+<div><label>Endpoint A<select id="a"></select></label><button class="audition" id="hear-a" title="Audition endpoint A">Hear A</button> <small id="ahz"></small></div><div><label>Endpoint B<select id="b"></select></label><button class="audition" id="hear-b" title="Audition endpoint B">Hear B</button> <small id="bhz"></small></div></div><output id="interval"></output><small id="pitchNote"></small></details>
+<section class="monitor" aria-label="Glide monitor"><div class="monitor-head"><h2>Glide monitor</h2><span id="status" role="status">Ready</span></div><figure class="graph" aria-label="Guide pitch in hertz over two beats">
+  <div class="hz-axis"><span id="highHz"></span><span id="lowHz"></span></div>
+  <div class="plot"><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="grid" d="M0 2H200 M0 50H200 M0 98H200 M0 2V98 M100 2V98 M200 2V98"/>
+    <path id="contour"/>
+  </svg><span id="marker" hidden></span></div>
+  <div class="time-axis"><span>0</span><span>1 beat</span><span>2 beats</span></div>
+</figure>
+<div class="transport"><button id="up" class="primary">Glide up</button><button id="down" class="primary">Glide down</button><button id="loop">Start loop</button><button id="hold" aria-keyshortcuts="Space" aria-pressed="false" aria-describedby="holdHelp">Hold to rise</button><button id="stop">Stop sound</button></div><small id="holdHelp">Hold Space or the button to rise. Release to glide down.</small></section>
+<div class="panels">
+<section id="motion"><h2>Motion</h2><div class="sliders"><label>Tempo <output id="tempoOut"></output><input type="range" id="tempo" min="15" max="972" value="30"></label>
+<label>Glide length <output id="lengthOut"></output><input type="range" id="length" min="25" max="100" value="66.67" step=".01"></label>
+<label>Curve <output id="curveOut"></output><input type="range" id="curve" min="-.95" max=".95" step=".001" value="0"></label></div>
+<details><summary>Gesture settings</summary><div class="sliders">
+<label>Rise / fall time <output id="balanceOut"></output><input type="range" id="balance" min="20" max="80" value="50"></label>
+<fieldset class="curve-picker"><legend>Shape</legend><div><label title="Glide without eased ends. The marks show equal time intervals."><input type="radio" name="pathMode" value="glide" aria-label="Firm ends. Glide without eased ends"><span><svg viewBox="0 0 100 36" aria-hidden="true"><path id="sample-glide"/><path class="time-marks" id="marks-glide"/></svg>Firm ends</span></label><label title="Ease out of the starting note and into the landing"><input type="radio" name="pathMode" value="smooth" aria-label="Soft ends. Ease into and out of the glide" checked><span><svg viewBox="0 0 100 36" aria-hidden="true"><path id="sample-smooth"/><path class="time-marks" id="marks-smooth"/></svg>Soft ends</span></label></div></fieldset>
+<fieldset class="curve-picker"><legend>Mirror return</legend><div><label title="If the rise starts fast and ends slowly, the fall also starts fast and ends slowly."><input type="radio" name="returnCurve" value="same" aria-label="Off. Use the same easing in both directions" checked><span><svg viewBox="0 0 100 36" aria-hidden="true"><path id="sample-same"/></svg>Off</span></label><label title="If the rise starts fast and ends slowly, the fall starts slowly and ends fast."><input type="radio" name="returnCurve" value="reverse" aria-label="On. Mirror the easing at the turnaround"><span><svg viewBox="0 0 100 36" aria-hidden="true"><path id="sample-reverse"/></svg>On</span></label></div></fieldset>
+
+</div></details></section>
+<section id="sound"><h2>Sound</h2><label>Waveform<select id="wave"><option>Sine</option><option>Square</option><option selected>Sawtooth</option><option>Triangle</option></select></label>
+<div class="sliders"><label>Guide level <output id="guideOut"></output><input type="range" id="guide" value="65"></label><label>Drone level <output id="droneOut"></output><input type="range" id="drone" value="0"></label></div>
+<details><summary>Drone mix</summary><div class="sliders"><label>Tonic<input type="range" id="root" value="70"></label><label>Fifth above<input type="range" id="fifth" value="0"></label><label>Octave below<input type="range" id="octave" value="40"></label></div></details></section></div></main></div><script>// Maqam World diagram frequencies and tonic indices from ptrkmrsck/iqa-quiz.
+const catalog = [
+  {"name":"‘Ajam (5 notes)","source":"https://www.maqamworld.com/en/jins/ajam.php","tonic":2,"notes":[["A3",220],["B3",247.5],["C4",260.74],["D4",293.33],["E4",328],["F4",347.65],["G4",391.11],["A4",440]]},
+  {"name":"‘Ajam (3 notes)","source":"https://www.maqamworld.com/en/jins/ajam.php","tonic":2,"notes":[["G4",391.11],["A4",440],["B4♭",463.54],["C5",521.48],["D5",586.66],["E5♭",616.5],["F5",695.31]]},
+  {"name":"‘Ajam Murassa‘","source":"https://www.maqamworld.com/en/jins/ajam_murassaa.php","tonic":1,"notes":[["E4",330],["F4",347.65],["G4",391.11],["A4",440],["B4♮",495],["C5",521.5],["D5",586.66]]},
+  {"name":"Athar Kurd","source":"https://www.maqamworld.com/en/jins/athar_kurd.php","tonic":2,"notes":[["A3♭",211],["B3♮",247.5],["C4",260.74],["D4♭",274],["E4♭",309],["F4♯",375],["G4",391.11],["A4♭",423]]},
+  {"name":"Bayati","source":"https://www.maqamworld.com/en/jins/bayati.php","tonic":2,"notes":[["B3 half-flat",243],["C4",260.74],["D4",293.33],["E4 half-flat",320],["F4",347.65],["G4",391.11],["A4",440],["B4♭",463.54]]},
+  {"name":"Hijaz","source":"https://www.maqamworld.com/en/jins/hijaz.php","tonic":2,"notes":[["B3 half-flat",243],["C4",260.74],["D4",293.33],["E4♭",315],["F4♯",375],["G4",391.11],["A4",440],["B4♭",463.54]]},
+  {"name":"Hijaz Murassa‘","source":"https://www.maqamworld.com/en/jins/hijaz_murassaa.php","tonic":2,"notes":[["C4",260.74],["C4♯",281.24],["D4",293.33],["E4♭",315],["F4♯",375],["G4",391.11],["A4♭",422]]},
+  {"name":"Hijazkar","source":"https://www.maqamworld.com/en/jins/hijazkar.php","tonic":2,"notes":[["A4♭",420],["B4♮",493.33],["C5",521.48],["D5♭",554],["E5♮",656],["F5",695.3]]},
+  {"name":"Jiharkah","source":"https://www.maqamworld.com/en/jins/jiharkah.php","tonic":2,"notes":[["D4",293.33],["E4 half-flat",321.33],["F4",347.65],["G4",391.11],["A4♮↓",433],["B4♭↓",454],["C5",521.48]]},
+  {"name":"Kurd","source":"https://www.maqamworld.com/en/jins/kurd.php","tonic":1,"notes":[["C4",260.74],["D4",293.33],["E4♭",308.25],["F4♮",347.65],["G4",391.11],["A4",440],["B4♭",463.54]]},
+  {"name":"Lami","source":"https://www.maqamworld.com/en/jins/lami.php","tonic":0,"notes":[["D4",293.33],["E4♭",308.25],["F4",347.65],["G4",391.11],["A4♭",411],["B4♭",463.54]]},
+  {"name":"Mukhalif Sharqi","source":"https://www.maqamworld.com/en/jins/mukhalif_sharqi.php","tonic":0,"notes":[["E4 half-flat",320],["F4",347.65],["G4♭",365.32]]},
+  {"name":"Musta‘ar","source":"https://www.maqamworld.com/en/jins/mustaar.php","tonic":1,"notes":[["D4♯",308.25],["E4 half-flat",320],["F4♯",375],["G4",391.11],["A4♮",440],["B4♭",463.54]]},
+  {"name":"Nahawand","source":"https://www.maqamworld.com/en/jins/nahawand.php","tonic":3,"notes":[["A3♭",209],["A3♮",220],["B3♮",247.5],["C4",260.74],["D4",293.33],["E4♭",308.25],["F4",347.65],["G4",391.11],["A4♭",411]]},
+  {"name":"Nahawand Murassa‘","source":"https://www.maqamworld.com/en/jins/nahawand_murassaa.php","tonic":1,"notes":[["B3♮",247.5],["C4",260.74],["D4",293.33],["E4♭",308.25],["F4",347.65],["G4♭",373.33],["A4♮",444]]},
+  {"name":"Nikriz","source":"https://www.maqamworld.com/en/jins/nikriz.php","tonic":2,"notes":[["A3♭",209],["B3♮",247.5],["C4",260.74],["D4",293.33],["E4♭",315],["F4♯",375],["G4",391.11],["A4♭",414],["A4♮",440],["B4♭",463.54]]},
+  {"name":"Rast","source":"https://www.maqamworld.com/en/jins/rast.php","tonic":2,"notes":[["A3",220],["B3 half-flat",241],["C4",260.74],["D4",293.33],["E4 half-flat",320],["F4",347.65],["G4",391.11],["A4♭",422],["A4",440]]},
+  {"name":"Saba","source":"https://www.maqamworld.com/en/jins/saba.php","tonic":2,"notes":[["B3 half-flat",243],["C4",260.74],["D4",293.33],["E4 half-flat",320],["F4",347.65],["G4♭",368],["A4♮",437],["B4♭",463.54]]},
+  {"name":"Saba Dalanshin","source":"https://www.maqamworld.com/en/jins/saba_dalanshin.php","tonic":4,"notes":[["G4",391.11],["G4♯",415],["A4",440],["B4 half-flat",477],["C5",521.48],["D5♭",560],["E5♮",660],["F5",695.3]]},
+  {"name":"Saba Zamzam","source":"https://www.maqamworld.com/en/jins/saba_zamzam.php","tonic":1,"notes":[["C4",260.74],["D4",293.33],["E4♭",308.25],["F4",347.65],["G4♭",368],["A4♮",437],["B4♭",463.54]]},
+  {"name":"Sazkar","source":"https://www.maqamworld.com/en/jins/sazkar.php","tonic":1,"notes":[["B3 half-flat",241],["C4",260.74],["D4♯",310],["E4 half-flat",320],["F4",347.65],["G4",391.11],["A4♮",440]]},
+  {"name":"Sikah","source":"https://www.maqamworld.com/en/jins/sikah.php","tonic":3,"notes":[["C4",260.74],["D4♮",293.33],["D4♯",310],["E4 half-flat",320],["F4",347.65],["G4",391.11],["A4♭",422]]},
+  {"name":"Sikah Baladi","source":"https://www.maqamworld.com/en/jins/sikah_baladi.php","tonic":2,"notes":[["E4 half-flat↓",315],["F4 half-sharp↑",364],["G4",391.11],["A4 half-flat↓",425],["B4 half-flat↑",485],["C5↓",515]]},
+  {"name":"Upper Rast","source":"https://www.maqamworld.com/en/jins/upper_rast.php","tonic":4,"notes":[["F4♮",347.65],["G4",391.11],["A4",440],["B4 half-flat",482],["C5",521.48],["D5",586.66]]},
+  {"name":"Upper ‘Ajam","source":"https://www.maqamworld.com/en/jins/upper_ajam.php","tonic":4,"notes":[["F4♮",347.65],["G4",391.11],["A4",440],["B4",495],["C5",521.48],["D5",586.66]]},
+];
+</script><script>// The same frequency envelope drives the oscillator and the guide display.
+function positionAt(time, shape) {
+  const t = Math.min(1, Math.max(0, time));
+  const k = shape * 6;
+  return k === 0 ? t : Math.expm1(k * t) / Math.expm1(k);
+}
+
+// One leg travels from its starting pitch to its destination, then holds.
+function gesture(s, ascending) {
+  const from = ascending ? s.low : s.high;
+  const to = ascending ? s.high : s.low;
+  // Negating the exponential shape reverses its easing in normalized time.
+  const curve = !ascending && s.reverseReturn ? -s.curve : s.curve;
+  const samples = [];
+  for (let i = 0; i <= 64; i++) {
+    const t = i / 64;
+    let v = positionAt(t, curve);
+    if (s.mode === 'smooth') v = v * v * (3 - 2*v);
+    samples.push([t*s.length, from + (to-from)*v]);
+  }
+  if (s.length < 1) samples.push([1,to]);
+  return samples;
+}
+
+function pitchAt(points, phase) {
+  for (let i = 1; i < points.length; i++) {
+    const [t1,h1] = points[i];
+    if (phase < t1) {
+      const [t0,h0] = points[i-1];
+      return h0 + (h1-h0)*Math.max(0,(phase-t0)/(t1-t0));
+    }
+  }
+  return points[points.length-1][1];
+}
+
+// Locate the sounding pitch on the new leg, including its curved easing.
+function phaseAtPitch(path, hz) {
+  const rising = path[0][1] < path.at(-1)[1];
+  if (hz === path.at(-1)[1]) return 1;
+  for (let i = 1; i < path.length; i++) {
+    const [t1, h1] = path[i];
+    if (rising ? hz <= h1 : hz >= h1) {
+      const [t0, h0] = path[i-1];
+      return t0 + (t1-t0) * Math.max(0,(hz-h0)/(h1-h0));
+    }
+  }
+  return 1;
+}
+
+function legTime(s, ascending) {
+  return 120 / s.tempo * (ascending ? s.balance : 1 - s.balance);
+}
+
+class Instrument {
+  constructor(read) {
+    this.read = read;
+    this.voices = [];
+    this.moves = [];
+    this.request = 0;
+    this.looping = false;
+  }
+  async play(mode, replayOnLanding = false) {
+    const ticket = ++this.request;
+    this.ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+    await this.ctx.resume();
+    if (ticket !== this.request) return;
+    if (this.ctx.state !== 'running') throw Error('Audio paused. Press play again.');
+    const audition = mode === 'a' || mode === 'b';
+    if (this.voices.length && !audition) {
+      this.audition = null;
+      this.redirect(mode, replayOnLanding);
+      return;
+    }
+    const settings = this.read();
+    const start = this.ctx.currentTime + .018;
+    if (!this.voices.length) {
+      this.voices = [settings.low, settings.tonic, settings.tonic * 1.5, settings.tonic / 2].map(hz => {
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.frequency.value = hz;
+        gain.gain.value = 0;
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(start);
+        return {osc, gain};
+      });
+      this.mix();
+    }
+    if (audition) {
+      this.audition = mode;
+      this.holdEndpoint(this.ctx.currentTime);
+      return;
+    }
+    this.looping = mode === 'loop';
+    this.ascending = mode !== 'down';
+    this.next = start;
+    this.schedule();
+    if (this.looping) this.timer = setInterval(() => this.tick(), 20);
+  }
+  holdEndpoint(now) {
+    const s = this.read();
+    this.endLoop();
+    this.moves = [];
+    this.voices[0].osc.frequency.cancelScheduledValues(now);
+    this.ascending = s[this.audition] === s.high;
+    this.next = now - legTime(s,this.ascending);
+    this.schedule(now);
+  }
+  redirect(mode, replayOnLanding) {
+    const now = this.ctx.currentTime;
+    const current = this.moves.findLast(move => move.start <= now) ?? this.moves[0];
+    const at = Math.max(now, current.start);
+    const hz = pitchAt(current.path,(at-current.start)/current.beat);
+    const s = this.read();
+    const loop = mode === 'loop';
+    const rising = loop ? hz < s.high : mode === 'up';
+    this.endLoop();
+    const landed = at >= current.start + current.length * current.beat;
+    const replay = replayOnLanding && landed && rising === current.ascending;
+    if (replay || rising !== current.ascending) {
+      const phase = replay ? 0 : phaseAtPitch(gesture(s,rising),hz);
+      this.voices[0].osc.frequency.cancelScheduledValues(at);
+      this.moves = [];
+      this.ascending = rising;
+      this.next = at - phase * legTime(s,rising);
+      this.schedule(at);
+    } else {
+      // Keep following the current leg.
+      this.next = current.start + current.beat;
+      this.ascending = !rising;
+    }
+    if (loop) {
+      this.looping = true;
+      this.tick();
+      this.timer = setInterval(() => this.tick(),20);
+    }
+  }
+  schedule(resumeAt = this.next) {
+    const s = this.read();
+    const start = this.next, beat = legTime(s,this.ascending);
+    const path = gesture(s,this.ascending);
+    const param = this.voices[0].osc.frequency;
+    param.setValueAtTime(pitchAt(path,(resumeAt-start)/beat),resumeAt);
+    for (const [phase,hz] of path.slice(1)) {
+      const at = start + beat * phase;
+      if (at <= resumeAt) continue;
+      param.linearRampToValueAtTime(hz,at);
+    }
+    this.moves = this.moves.filter(m => m.start + m.beat > this.ctx.currentTime);
+    this.moves.push({start, beat, path, ascending:this.ascending, length:s.length, balance:s.balance});
+    this.ascending = !this.ascending;
+    this.next += beat;
+  }
+  retime() {
+    if (!this.moves.length) return;
+    if (this.audition) { this.holdEndpoint(this.ctx.currentTime); return; }
+    const now = this.ctx.currentTime;
+    const move = this.moves.findLast(m => m.start <= now) ?? this.moves[0];
+    const phase = Math.min(1, Math.max(0, (now - move.start) / move.beat));
+    const resumeAt = Math.max(now, move.start);
+    // Keep the position within this beat when its duration changes.
+    this.voices[0].osc.frequency.cancelScheduledValues(now);
+    this.moves = [];
+    this.ascending = move.ascending;
+    this.next = resumeAt - phase * legTime(this.read(), move.ascending);
+    this.schedule(resumeAt);
+    this.tick();
+  }
+  tick() {
+    if (!this.looping) return;
+    if (this.next < this.ctx.currentTime) this.next = this.ctx.currentTime + .01;
+    while (this.next < this.ctx.currentTime + .06) this.schedule();
+  }
+  endLoop() {
+    this.looping = false;
+    clearInterval(this.timer);
+    const now = this.ctx.currentTime;
+    const future = this.moves.find(m => m.start > now);
+    if (future && this.moves.length > 1) {
+      this.voices[0].osc.frequency.cancelScheduledValues(future.start);
+      this.moves = this.moves.filter(m => m.start < future.start);
+      const last = this.moves.at(-1);
+      if (last) {
+        const param = this.voices[0].osc.frequency;
+        const hz = pitchAt(last.path,1);
+        param.linearRampToValueAtTime(hz,future.start);
+      }
+    }
+  }
+  mix() {
+    const s = this.read();
+    const levels = [s.guide*.23, ...s.mix.map(n => n*s.drone*.15)];
+    this.voices.forEach(({osc,gain}, i) => {
+      osc.type = s.wave;
+      gain.gain.setTargetAtTime(levels[i], this.ctx.currentTime,.009);
+      if (i) osc.frequency.setTargetAtTime(s.tonic*[1,1,1.5,.5][i],this.ctx.currentTime,.015);
+    });
+  }
+  clearVoices() {
+    this.audition = null;
+    clearInterval(this.timer);
+    this.looping = false;
+    this.moves = [];
+    for (const {osc,gain} of this.voices) {
+      const now = this.ctx.currentTime;
+      gain.gain.cancelAndHoldAtTime ? gain.gain.cancelAndHoldAtTime(now) : gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0,now,.004);
+      osc.stop(now+.03);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+    }
+    this.voices = [];
+  }
+  stop() { this.request++; this.clearVoices(); }
+}
+</script><script>const el = id => document.getElementById(id);
+// Keep the transport and motion controls within reach on small screens.
+el('pitchPanel').open = !window.matchMedia('(max-width: 560px)').matches;
+const option = (text, value) => new Option(text, value);
+const number = id => Number(el(id).value);
+const unit = id => number(id)/100;
+const engine = new Instrument(settings);
+const intervals = ['Tonic','m2','M2','m3','M3','P4','Tritone','P5','m6','M6','m7','M7','Octave'];
+const just = [1,16/15,9/8,6/5,5/4,4/3,45/32,3/2,8/5,5/3,9/5,15/8,2];
+const names = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+let pitches = [], lastTonic = 136.33;
+for (const [i,j] of catalog.entries()) el('jins').add(option(j.name,i));
+el('jins').value = catalog.findIndex(x=>x.name==='Rast');
+el('midi').add(option('Custom Hz',''));
+for(let n=16;n<=94;n++) el('midi').add(option(names[n%12]+(Math.floor(n/12)-1),n));
+
+function loadNotes() {
+  const tuning = el('tuning').value, j = catalog[number('jins')];
+  const maqam = tuning === 'Maqam';
+  el('jinsField').hidden = !maqam;
+  pitches = maqam ? j.notes.map(([label,hz])=>({label, ratio:hz/j.notes[j.tonic][1]}))
+    : Array.from({length:25},(_,i)=>{
+      const offset=i-12, ratio=just[Math.abs(offset)];
+      return {label:(offset<0?'−':'')+intervals[Math.abs(offset)], ratio:tuning==='12ET'?2**(offset/12):(offset<0?1/ratio:ratio)};
+    });
+  for (const id of ['a','b']) el(id).replaceChildren(...pitches.map((p,i)=>option(p.label,i)));
+  el('a').value=maqam?j.tonic:12;
+  el('b').value=maqam?(j.tonic+1<pitches.length?j.tonic+1:j.tonic-1):14;
+  const note=el('pitchNote');
+  if (maqam) {
+    const link=document.createElement('a'); link.href=j.source; link.textContent=j.name+' reference'; link.target='_blank';link.rel='noopener';
+    note.replaceChildren(link,' · Note labels are from the source diagram, transposed to your tonic.');
+  } else note.textContent=tuning==='12ET'?'Twelve equal steps per octave.':'5-limit just intervals relative to the tonic.';
+}
+function settings() {
+  const a=lastTonic*pitches[number('a')].ratio, b=lastTonic*pitches[number('b')].ratio;
+  return {low:Math.min(a,b),high:Math.max(a,b),a,b,balance:unit('balance'),mode:document.querySelector('input[name=pathMode]:checked').value,reverseReturn:document.querySelector('input[name=returnCurve]:checked').value==='reverse',tonic:lastTonic,tempo:number('tempo'),length:unit('length'),curve:number('curve'),wave:el('wave').value.toLowerCase(),guide:unit('guide'),drone:unit('drone'),mix:['root','fifth','octave'].map(unit)};
+}
+function refresh() {
+  const s=settings();
+  for(const id of ['a','b']) el(id+'hz').textContent=s[id].toFixed(2)+' Hz';
+  for (const id of ['a','b']) {
+    const label = pitches[number(id)].label;
+    el('hear-'+id).textContent = 'Hear '+label;
+    el('hear-'+id).setAttribute('aria-label','Hear endpoint '+id.toUpperCase()+', '+label);
+  }
+  el('interval').textContent = 'Interval · '+(1200*Math.log2(s.high/s.low)).toFixed(1)+' cents';
+  el('tempoOut').value=s.tempo+' BPM · '+(s.tempo/120).toFixed(2)+' Hz';
+  el('lengthOut').value=Math.round(100*s.length)+'% of beat';
+  el('balanceOut').value = number('balance') + ' / ' + (100-number('balance')) + '%';
+  showCurve(s.curve);
+  for(const id of ['guide','drone']) el(id+'Out').value=number(id)+'%';
+  drawMonitor();
+  engine.mix();
+  el('loop').textContent=engine.looping?'End loop':'Start loop';
+  el('stop').disabled=!engine.voices.length;
+}
+function showCurve(curve) {
+  drawShapeChoices(curve);
+  const percent = Math.round(Math.abs(curve) * 100 / 0.95);
+  const text = percent === 0 ? 'Linear' : (curve < 0 ? 'Early ' : 'Late ') + percent + '%';
+  if (el('curveOut').value !== text) el('curveOut').value = text;
+}
+
+let monitorFrame;
+let curveDirty = false;
+function requestMonitorFrame() {
+  if (monitorFrame === undefined) monitorFrame = requestAnimationFrame(updateMonitor);
+}
+async function play(mode, replayOnLanding = false) {
+  try {
+    if(mode==='loop' && engine.looping) engine.endLoop();
+    else {
+      await engine.play(mode, replayOnLanding);
+      requestMonitorFrame();
+    }
+    refresh();
+  } catch(err) { engine.stop();refresh();el('status').textContent=err.message; }
+}
+let holdSource = null;
+const hold = el('hold');
+function resetHold() {
+  holdSource = null;
+  hold.setAttribute('aria-pressed','false');
+}
+function beginHold(source) {
+  if (holdSource !== null) return;
+  holdSource = source;
+  hold.setAttribute('aria-pressed','true');
+  play('up');
+}
+function releaseHold(source) {
+  if (source !== holdSource) return;
+  resetHold();
+  if (engine.voices.length) play('down');
+  else silence(); // Released before audio initialization completed.
+}
+hold.onpointerdown = event => {
+  if (event.button !== 0 || holdSource !== null) return;
+  hold.setPointerCapture(event.pointerId);
+  beginHold(event.pointerId);
+};
+hold.onpointerup = hold.onpointercancel = hold.onlostpointercapture = event => releaseHold(event.pointerId);
+window.addEventListener('keydown',event => {
+  const holdKey = event.code === 'Space' || (event.key === 'Enter' && event.target === hold);
+  if (!holdKey || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.target !== hold && event.target.closest?.('input,select,textarea,button,a,summary,[contenteditable=true]')) return;
+  event.preventDefault();
+  if (!event.repeat) beginHold(event.code);
+});
+window.addEventListener('keyup',event => {
+  if (event.code === holdSource) { event.preventDefault(); releaseHold(event.code); }
+});
+window.addEventListener('blur',() => { if (holdSource !== null) silence(); });
+for (const mode of ['loop','up','down','a','b']) {
+  const button = el(mode === 'a' || mode === 'b' ? 'hear-'+mode : mode);
+  button.onclick = () => { resetHold(); play(mode, mode === 'up' || mode === 'down'); };
+}
+function silence() { resetHold(); engine.stop();el('status').textContent='Ready';refresh(); }
+el('stop').onclick=silence;
+window.addEventListener('pagehide',silence);
+function applyGlideSettings() {
+  engine.retime();
+  refresh();
+}
+for (const id of ['tuning','jins']) el(id).onchange = () => {
+  loadNotes();
+  applyGlideSettings();
+};
+el('midi').onchange = () => {
+  if (el('midi').value === '') return;
+  lastTonic = 440 * 2 ** ((number('midi') - 69) / 12);
+  el('tonic').value = lastTonic.toFixed(2);
+  applyGlideSettings();
+};
+el('tonic').oninput = () => {
+  const hz = number('tonic');
+  if (hz < 20 || hz > 2000 || !Number.isFinite(hz)) return;
+  lastTonic = hz;
+  el('midi').value = '';
+  applyGlideSettings();
+};
+el('tonic').onblur = () => {
+  if (!el('tonic').validity.valid || el('tonic').value === '') {
+    el('tonic').value = lastTonic.toFixed(2);
+  }
+};
+for (const id of ['a','b','tempo','length','balance']) el(id).oninput = applyGlideSettings;
+for (const id of ['wave','guide','drone','root','fifth','octave']) el(id).oninput = refresh;
+el('curve').oninput = () => {
+  curveDirty = true;
+  requestMonitorFrame();
+};
+const curveChoices = [...document.querySelectorAll('.curve-picker input')];
+for (const radio of curveChoices) radio.onchange = applyGlideSettings;
+let previewCurve;
+function drawShapeChoices(curve) {
+  if (curve === previewCurve) return;
+  for (const radio of curveChoices) {
+    const returning = radio.name === 'returnCurve';
+    // Use an asymmetric example to keep both symmetry icons legible at neutral easing.
+    if (returning && previewCurve !== undefined) continue;
+    const sample = {
+      low: 0, high: 1, length: 1, curve: returning ? -.55 : curve,
+      mode: radio.value === 'smooth' ? 'smooth' : 'glide',
+      reverseReturn: radio.value === 'reverse'
+    };
+    const legs = [gesture(sample,true)];
+    if (returning) legs.push(gesture(sample,false));
+    const path = [], marks = [];
+    // Short level segments make the departure and arrival angles visible.
+    const left = returning ? 3 : 12, width = 100 - 2*left;
+    path.push('M2 33');
+    for (const [index,leg] of legs.entries()) {
+      for (const [i,[time,pitch]] of leg.entries()) {
+        const x = left + width*(index+time)/legs.length;
+        const y = 33-30*pitch;
+        path.push('L'+x.toFixed(2)+' '+y.toFixed(2));
+        if (!returning && i % 16 === 0) {
+          marks.push('M'+x+' '+(y-2.3).toFixed(2)+'v4.6');
+        }
+      }
+    }
+    path.push('H98');
+    el('sample-'+radio.value).setAttribute('d',path.join(' '));
+    if (!returning) el('marks-'+radio.value).setAttribute('d',marks.join(' '));
+  }
+  previewCurve = curve;
+}
+let plottedShape, plotBounds;
+function plotY(hz) {
+  const {low,high} = plotBounds;
+  return low === high ? 50 : 98 - 96 * (hz-low)/(high-low);
+}
+loadNotes();refresh();
+
+function drawMonitor() {
+  const now = engine.ctx?.currentTime ?? 0;
+  const move = engine.moves.findLast(m => m.start <= now);
+  const s = settings();
+  const shape = [s.low,s.high,s.length,s.curve,s.balance,s.mode,s.reverseReturn].join('|');
+  if (shape !== plottedShape) {
+    const legs = [gesture(s,true),gesture(s,false)];
+    const {low,high} = s;
+    plotBounds = {low,high};
+    const commands = [];
+    for (const [i,leg] of legs.entries()) {
+      const start = i === 0 ? 0 : s.balance;
+      const width = i === 0 ? s.balance : 1-s.balance;
+      for (const [phase,hz] of leg) {
+        const x = 200 * (start + width*phase);
+        const y = plotY(hz);
+        if (!commands.length) commands.push('M'+x+' '+y);
+        else commands.push('L'+x+' '+y);
+      }
+    }
+    el('contour').setAttribute('d',commands.join(' '));
+    el('highHz').textContent = high.toFixed(2)+' Hz';
+    el('lowHz').textContent = low.toFixed(2)+' Hz';
+    plottedShape = shape;
+  }
+  const marker = el('marker');
+  marker.hidden = !move;
+  if (move) {
+    const phase = Math.min(1,(now-move.start)/move.beat);
+    const hz = pitchAt(move.path,phase);
+    const t = move.ascending ? phase*move.balance : move.balance + phase*(1-move.balance);
+    marker.style.left = (100*t)+'%';
+    marker.style.top = plotY(hz)+'%';
+    const state = engine.looping ? 'Loop' : phase>=move.length ? 'Holding' : move.ascending ? 'Glide up' : 'Glide down';
+    if (el('status').textContent !== state) el('status').textContent = state;
+  }
+}
+function updateMonitor() {
+  monitorFrame = undefined;
+  if (curveDirty) {
+    curveDirty = false;
+    engine.retime();
+    showCurve(number('curve'));
+  }
+  drawMonitor();
+  if (engine.voices.length) requestMonitorFrame();
+}
+</script></body></html>
