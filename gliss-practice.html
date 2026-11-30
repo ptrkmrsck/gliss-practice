@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Gliss Coach</title><style>* { box-sizing: border-box; }
-.gliss-coach {
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Gliss Practice</title><style>* { box-sizing: border-box; }
+.gliss-practice {
   color-scheme: only light;
   min-height: 100vh;
   --paper: #fff;
@@ -13,10 +13,10 @@
   background-color: #fff;
 }
 body { margin: 0; }
-.gliss-coach :is(main, header, section, details, summary, h1, h2, label, output, input, select, button, a, small, #status) {
+.gliss-practice :is(main, header, section, details, summary, h1, h2, label, output, input, select, button, a, small, #status) {
   font-family: Courier, monospace;
 }
-.gliss-coach :is(h1, h2, summary, label, #status) { color: #181818; }
+.gliss-practice :is(h1, h2, summary, label, #status) { color: #181818; }
 
 main { width: min(calc(100% - 2 * var(--gutter)), 82rem); margin: auto; padding-bottom: 2rem; }
 .masthead { padding: 1.15rem 0 .9rem; border-bottom: 1px solid var(--ink); }
@@ -100,7 +100,7 @@ input[type=range]::-moz-range-thumb { width: 8px; height: 16px; background: #222
   #hold, #holdHelp { display: none; }
 }
 </style></head>
-<body><div class="gliss-coach"><main><header class="masthead"><h1>Gliss Coach</h1></header>
+<body><div class="gliss-practice"><main><header class="masthead"><h1>Gliss Practice</h1></header>
 <details class="pitch" id="pitchPanel" open><summary>Pitch</summary><div class="fields"><label>Tuning<select id="tuning"><option>Maqam</option><option>Just intonation</option><option>12ET</option></select></label><label id="jinsField">Jins<select id="jins"></select></label>
 <label>Tonic · Hz<input type="number" id="tonic" value="136.33" step=".01" min="20" max="2000"></label><label>Tonic note<select id="midi"></select></label>
 <div><label>Endpoint A<select id="a"></select></label><button class="audition" id="hear-a" title="Audition endpoint A">Hear A</button> <small id="ahz"></small></div><div><label>Endpoint B<select id="b"></select></label><button class="audition" id="hear-b" title="Audition endpoint B">Hear B</button> <small id="bhz"></small></div></div><output id="interval"></output><small id="pitchNote"></small></details>

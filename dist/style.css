@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-.gliss-coach {
+.gliss-practice {
   color-scheme: only light;
   min-height: 100vh;
   --paper: #fff;
@@ -12,10 +12,10 @@
   background-color: #fff;
 }
 body { margin: 0; }
-.gliss-coach :is(main, header, section, details, summary, h1, h2, label, output, input, select, button, a, small, #status) {
+.gliss-practice :is(main, header, section, details, summary, h1, h2, label, output, input, select, button, a, small, #status) {
   font-family: Courier, monospace;
 }
-.gliss-coach :is(h1, h2, summary, label, #status) { color: #181818; }
+.gliss-practice :is(h1, h2, summary, label, #status) { color: #181818; }
 
 main { width: min(calc(100% - 2 * var(--gutter)), 82rem); margin: auto; padding-bottom: 2rem; }
 .masthead { padding: 1.15rem 0 .9rem; border-bottom: 1px solid var(--ink); }

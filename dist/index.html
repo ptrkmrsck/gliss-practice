@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Gliss Coach</title><link rel="stylesheet" href="style.css"><script defer src="catalog.js"></script><script defer src="audio.js"></script><script defer src="app.js"></script></head>
-<body><div class="gliss-coach"><main><header class="masthead"><h1>Gliss Coach</h1></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Gliss Practice</title><link rel="stylesheet" href="style.css"><script defer src="catalog.js"></script><script defer src="audio.js"></script><script defer src="app.js"></script></head>
+<body><div class="gliss-practice"><main><header class="masthead"><h1>Gliss Practice</h1></header>
 <details class="pitch" id="pitchPanel" open><summary>Pitch</summary><div class="fields"><label>Tuning<select id="tuning"><option>Maqam</option><option>Just intonation</option><option>12ET</option></select></label><label id="jinsField">Jins<select id="jins"></select></label>
 <label>Tonic · Hz<input type="number" id="tonic" value="136.33" step=".01" min="20" max="2000"></label><label>Tonic note<select id="midi"></select></label>
 <div><label>Endpoint A<select id="a"></select></label><button class="audition" id="hear-a" title="Audition endpoint A">Hear A</button> <small id="ahz"></small></div><div><label>Endpoint B<select id="b"></select></label><button class="audition" id="hear-b" title="Audition endpoint B">Hear B</button> <small id="bhz"></small></div></div><output id="interval"></output><small id="pitchNote"></small></details>
