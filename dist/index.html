@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Gliss Coach</title><link rel="stylesheet" href="style.css"><script defer src="catalog.js"></script><script defer src="audio.js"></script><script defer src="app.js"></script></head>
+<body><div class="gliss-coach"><main><header class="masthead"><h1>Gliss Coach</h1></header>
+<details class="pitch" id="pitchPanel" open><summary>Pitch</summary><div class="fields"><label>Tuning<select id="tuning"><option>Maqam</option><option>Just intonation</option><option>12ET</option></select></label><label id="jinsField">Jins<select id="jins"></select></label>
+<label>Tonic · Hz<input type="number" id="tonic" value="136.33" step=".01" min="20" max="2000"></label><label>Tonic note<select id="midi"></select></label>
+<div><label>Endpoint A<select id="a"></select></label><button class="audition" id="hear-a" title="Audition endpoint A">Hear A</button> <small id="ahz"></small></div><div><label>Endpoint B<select id="b"></select></label><button class="audition" id="hear-b" title="Audition endpoint B">Hear B</button> <small id="bhz"></small></div></div><output id="interval"></output><small id="pitchNote"></small></details>
+<section class="monitor" aria-label="Glide monitor"><div class="monitor-head"><h2>Glide monitor</h2><span id="status" role="status">Ready</span></div><figure class="graph" aria-label="Guide pitch in hertz over two beats">
+  <div class="hz-axis"><span id="highHz"></span><span id="lowHz"></span></div>
+  <div class="plot"><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="grid" d="M0 2H200 M0 50H200 M0 98H200 M0 2V98 M100 2V98 M200 2V98"/>
+    <path id="contour"/>
+  </svg><span id="marker" hidden></span></div>
+  <div class="time-axis"><span>0</span><span>1 beat</span><span>2 beats</span></div>
+</figure>
+<div class="transport"><button id="up" class="primary">Glide up</button><button id="down" class="primary">Glide down</button><button id="loop">Start loop</button><button id="hold" aria-keyshortcuts="Space" aria-pressed="false" aria-describedby="holdHelp">Hold to rise</button><button id="stop">Stop sound</button></div><small id="holdHelp">Hold Space or the button to rise. Release to glide down.</small></section>
+<div class="panels">
+<section id="motion"><h2>Motion</h2><div class="sliders"><label>Tempo <output id="tempoOut"></output><input type="range" id="tempo" min="15" max="972" value="30"></label>
+<label>Glide length <output id="lengthOut"></output><input type="range" id="length" min="25" max="100" value="66.67" step=".01"></label>
+<label>Curve <output id="curveOut"></output><input type="range" id="curve" min="-.95" max=".95" step=".001" value="0"></label></div>
+<details><summary>Gesture settings</summary><div class="sliders">
+<label>Rise / fall time <output id="balanceOut"></output><input type="range" id="balance" min="20" max="80" value="50"></label>
+<fieldset class="curve-picker"><legend>Shape</legend><div><label title="Glide without eased ends. The marks show equal time intervals."><input type="radio" name="pathMode" value="glide" aria-label="Firm ends. Glide without eased ends"><span><svg viewBox="0 0 100 36" aria-hidden="true"><path id="sample-glide"/><path class="time-marks" id="marks-glide"/></svg>Firm ends</span></label><label title="Ease out of the starting note and into the landing"><input type="radio" name="pathMode" value="smooth" aria-label="Soft ends. Ease into and out of the glide" checked><span><svg viewBox="0 0 100 36" aria-hidden="true"><path id="sample-smooth"/><path class="time-marks" id="marks-smooth"/></svg>Soft ends</span></label></div></fieldset>
+<fieldset class="curve-picker"><legend>Mirror return</legend><div><label title="If the rise starts fast and ends slowly, the fall also starts fast and ends slowly."><input type="radio" name="returnCurve" value="same" aria-label="Off. Use the same easing in both directions" checked><span><svg viewBox="0 0 100 36" aria-hidden="true"><path id="sample-same"/></svg>Off</span></label><label title="If the rise starts fast and ends slowly, the fall starts slowly and ends fast."><input type="radio" name="returnCurve" value="reverse" aria-label="On. Mirror the easing at the turnaround"><span><svg viewBox="0 0 100 36" aria-hidden="true"><path id="sample-reverse"/></svg>On</span></label></div></fieldset>
+
+</div></details></section>
+<section id="sound"><h2>Sound</h2><label>Waveform<select id="wave"><option>Sine</option><option>Square</option><option selected>Sawtooth</option><option>Triangle</option></select></label>
+<div class="sliders"><label>Guide level <output id="guideOut"></output><input type="range" id="guide" value="65"></label><label>Drone level <output id="droneOut"></output><input type="range" id="drone" value="0"></label></div>
+<details><summary>Drone mix</summary><div class="sliders"><label>Tonic<input type="range" id="root" value="70"></label><label>Fifth above<input type="range" id="fifth" value="0"></label><label>Octave below<input type="range" id="octave" value="40"></label></div></details></section></div></main></div></body></html>
